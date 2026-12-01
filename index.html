@@ -1,0 +1,650 @@
+<!doctype html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>روز مادر</title>
+    <meta name="description" content="هدیه‌ای آرام برای روز مادر" />
+    <meta property="og:title" content="روز مادر" />
+    <meta property="og:description" content="هدیه‌ای آرام برای روز مادر" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#070709" />
+
+    <style>
+      :root {
+        --bg: #070709;
+        --text: #f4f1ee;
+        --text-muted: rgba(244, 241, 238, 0.62);
+        --red-deep: #8e1b2c;
+        --red-rose: #a32030;
+        --red-soft: #c45c6a;
+        --highlight: #ff4d6d;
+        --glass-bg: rgba(255, 255, 255, 0.06);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --col-width: 480px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "Vazirmatn", sans-serif;
+        font-weight: 300;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+        overflow-anchor: none;
+        overscroll-behavior-y: none;
+        scroll-behavior: auto;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        min-height: var(--pin-height, 760px);
+        overflow-x: clip;
+        overflow-anchor: none;
+        overscroll-behavior-y: none;
+        position: relative;
+        text-align: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ستون مرکزی موبایل‌اول (بدون transform یا filter تا پین ScrollTrigger نشکند) */
+      .page-column {
+        position: relative;
+        width: 100%;
+        max-width: var(--col-width);
+        margin-inline: auto;
+        min-height: var(--pin-height, 760px);
+        overflow-anchor: none;
+        z-index: 2;
+      }
+
+      /* بوم ثابت گل در مرکز ستون، هم‌سطح و مستقل از والد پین */
+      .rose-stage {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: var(--col-width);
+        pointer-events: none;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      .rose-stage-visual {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        opacity: 0.34;
+        transform: scale(0.92);
+        filter: blur(0px);
+        transition: none;
+        will-change: opacity, transform, filter;
+      }
+
+      #rose-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* هالهٔ لطیف نور پشت گل */
+      .rose-ambient-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 48%,
+          rgba(142, 27, 44, 0.22) 0%,
+          rgba(163, 32, 48, 0.08) 32%,
+          rgba(7, 7, 9, 0) 68%
+        );
+        pointer-events: none;
+      }
+
+      /* گل جایگزین با CSS سه‌بعدی در صورت نبود WebGL */
+      .css-rose-fallback {
+        display: none;
+        position: absolute;
+        inset: 0;
+        perspective: 900px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .css-rose-fallback.is-active {
+        display: flex;
+      }
+
+      .css-rose-rig {
+        position: relative;
+        width: 240px;
+        height: 240px;
+        transform-style: preserve-3d;
+        transform: rotateX(24deg) rotateY(0deg);
+      }
+
+      .css-petal-ring {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+      }
+
+      .css-petal {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-origin: 50% 100%;
+        border-radius: 56% 56% 42% 42% / 74% 74% 26% 26%;
+        box-shadow:
+          inset 0 8px 18px rgba(255, 160, 178, 0.22),
+          inset 0 -16px 24px rgba(15, 2, 6, 0.72),
+          0 4px 16px rgba(0, 0, 0, 0.45);
+        backface-visibility: visible;
+      }
+
+      /* قلب‌های کمرنگ در حاشیه (هرگز روی گل نمی‌نشینند) */
+      .margin-hearts {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: var(--col-width);
+        pointer-events: none;
+        z-index: 3;
+        overflow: hidden;
+      }
+
+      .margin-heart {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        color: var(--highlight);
+        opacity: 0.14;
+        will-change: transform, opacity;
+      }
+
+      .margin-heart svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* هالهٔ قرمز دنبال‌کنندهٔ لمس */
+      .touch-aura {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 112px;
+        height: 112px;
+        margin-left: -56px;
+        margin-top: -56px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 77, 109, 0.2) 0%,
+          rgba(163, 32, 48, 0.09) 42%,
+          rgba(7, 7, 9, 0) 72%
+        );
+        pointer-events: none;
+        opacity: 0;
+        z-index: 15;
+        will-change: transform, opacity;
+      }
+
+      /* شیشهٔ مات */
+      .glass-surface {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border-radius: 24px;
+      }
+
+      /* ۱) سکشن فتح */
+      .hero-section {
+        min-height: var(--pin-height, 760px);
+        height: var(--pin-height, 760px);
+        contain: layout style;
+        padding: calc(env(safe-area-inset-top, 0px) + 56px)
+          calc(env(safe-area-inset-right, 0px) + 28px)
+          calc(env(safe-area-inset-bottom, 0px) + 44px)
+          calc(env(safe-area-inset-left, 0px) + 28px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .hero-kicker {
+        font-size: 0.78rem;
+        font-weight: 300;
+        color: var(--text-muted);
+        word-spacing: 0.42em;
+        letter-spacing: 0.03em;
+        line-height: 1.9;
+      }
+
+      .hero-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        margin-block: auto;
+      }
+
+      .hero-title {
+        font-size: clamp(3.6rem, 16vw, 4.9rem);
+        font-weight: 200;
+        line-height: 1.4;
+        color: var(--text);
+        text-shadow: 0 12px 40px rgba(7, 7, 9, 0.9);
+      }
+
+      .hero-cue {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 26px;
+        font-size: 0.85rem;
+        font-weight: 300;
+        color: var(--text-muted);
+        line-height: 1.9;
+      }
+
+      .hero-spacer {
+        height: 24px;
+      }
+
+      /* ۲) سکشن جمله */
+      .quote-section {
+        min-height: var(--pin-height, 760px);
+        height: var(--pin-height, 760px);
+        contain: layout style;
+        padding: 48px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .quote-card {
+        width: 100%;
+        max-width: 360px;
+        padding: 40px 28px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      }
+
+      .quote-text {
+        font-size: clamp(1.18rem, 4.6vw, 1.38rem);
+        font-weight: 300;
+        line-height: 1.95;
+        color: var(--text);
+      }
+
+      /* ۳) سکشن شکفتن گل (پین شده با ScrollTrigger و ارتفاع ثابت) */
+      .bloom-section {
+        position: relative;
+        min-height: var(--pin-height, 760px);
+        height: var(--pin-height, 760px);
+        max-height: var(--pin-height, 760px);
+        width: 100%;
+        max-width: var(--col-width);
+        z-index: 10;
+        contain: layout style;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        padding: calc(env(safe-area-inset-top, 0px) + 32px)
+          28px
+          calc(env(safe-area-inset-bottom, 0px) + 54px)
+          28px;
+      }
+
+      .bloom-captions {
+        position: relative;
+        width: 100%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .bloom-label {
+        position: absolute;
+        inset-inline: 0;
+        text-align: center;
+        font-size: clamp(1.45rem, 6vw, 1.85rem);
+        font-weight: 300;
+        line-height: 1.9;
+        color: var(--text);
+        opacity: 0;
+        transform: translateY(12px);
+        text-shadow: 0 6px 24px rgba(7, 7, 9, 0.95);
+      }
+
+      /* ۴) سه ایستگاه دل‌نوشته */
+      .stations-wrap {
+        padding-block: 48px;
+      }
+
+      .station-section {
+        min-height: var(--station-height, 646px);
+        height: var(--station-height, 646px);
+        contain: layout style;
+        padding: 48px 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .station-line {
+        font-size: clamp(1.14rem, 4.4vw, 1.32rem);
+        font-weight: 300;
+        line-height: 2;
+        color: var(--text);
+        max-width: 340px;
+        text-wrap: balance;
+      }
+
+      /* ۵) سکشن زوم روی ساقه و باز شدن نامه در تمام صفحه (ارتفاع ثابت) */
+      .letter-sequence {
+        position: relative;
+        min-height: var(--pin-height, 760px);
+        height: var(--pin-height, 760px);
+        max-height: var(--pin-height, 760px);
+        width: 100%;
+        max-width: var(--col-width);
+        z-index: 10;
+        contain: layout style;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: calc(env(safe-area-inset-top, 0px) + 24px)
+          20px
+          calc(env(safe-area-inset-bottom, 0px) + 48px)
+          20px;
+      }
+
+      .stem-hint {
+        font-size: 0.96rem;
+        font-weight: 300;
+        line-height: 1.9;
+        color: var(--text-muted);
+        opacity: 0;
+        transform: translateY(10px);
+        text-shadow: 0 4px 18px rgba(7, 7, 9, 0.95);
+        pointer-events: none;
+      }
+
+      .letter-sheet {
+        position: absolute;
+        inset: calc(env(safe-area-inset-top, 0px) + 18px)
+          18px
+          calc(env(safe-area-inset-bottom, 0px) + 18px)
+          18px;
+        border-radius: 26px;
+        background: linear-gradient(
+          165deg,
+          rgba(22, 16, 19, 0.94) 0%,
+          rgba(11, 9, 12, 0.96) 55%,
+          rgba(24, 11, 16, 0.94) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.78),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        padding: 40px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        opacity: 0;
+        transform: scale(0.84) translateY(24px);
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+
+      .letter-seal {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid rgba(196, 92, 106, 0.4);
+        background: radial-gradient(
+          circle at 35% 35%,
+          rgba(196, 92, 106, 0.28),
+          rgba(142, 27, 44, 0.45)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--red-soft);
+      }
+
+      .letter-seal svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .letter-divider {
+        width: 48px;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          rgba(196, 92, 106, 0.55),
+          transparent
+        );
+      }
+
+      .letter-body {
+        font-size: clamp(1.06rem, 4.15vw, 1.2rem);
+        font-weight: 300;
+        line-height: 2.05;
+        color: var(--text);
+        white-space: pre-line;
+        max-width: 340px;
+      }
+
+      .letter-signature {
+        font-size: 0.94rem;
+        font-weight: 300;
+        line-height: 1.9;
+        color: var(--red-soft);
+      }
+
+      /* ۶) نمای نهایی گل کامل + تبریک روز مادر */
+      .finale-section {
+        min-height: var(--pin-height, 760px);
+        height: var(--pin-height, 760px);
+        contain: layout style;
+        padding: calc(env(safe-area-inset-top, 0px) + 40px)
+          28px
+          calc(env(safe-area-inset-bottom, 0px) + 56px)
+          28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .finale-greeting {
+        font-size: clamp(1.55rem, 6.2vw, 2.05rem);
+        font-weight: 300;
+        line-height: 1.8;
+        color: var(--text);
+        text-shadow: 0 8px 32px rgba(7, 7, 9, 0.96);
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      /* حالت کاهش حرکت (prefers-reduced-motion) */
+      @media (prefers-reduced-motion: reduce) {
+        .bloom-section {
+          height: auto;
+          min-height: 75dvh;
+          justify-content: flex-end;
+          padding-block: 48px;
+        }
+
+        .bloom-captions {
+          height: auto;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .bloom-label {
+          position: static;
+          opacity: 1 !important;
+          transform: none !important;
+          font-size: 1.1rem;
+          color: var(--text-muted);
+        }
+
+        .bloom-label:last-child {
+          color: var(--text);
+          font-size: 1.35rem;
+        }
+
+        .station-section {
+          min-height: 45dvh;
+        }
+
+        .letter-sequence {
+          height: auto;
+          min-height: 80dvh;
+          padding-block: 40px;
+        }
+
+        .stem-hint {
+          display: none;
+        }
+
+        .letter-sheet {
+          position: static;
+          opacity: 1 !important;
+          transform: none !important;
+          width: 100%;
+        }
+
+        .finale-section {
+          min-height: 60dvh;
+          justify-content: center;
+        }
+
+        .finale-greeting {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+
+        .touch-aura {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body data-bloom="0.00" data-stage="hero" data-renderer="pending">
+    <!-- هالهٔ لمس -->
+    <div class="touch-aura" id="touch-aura" aria-hidden="true"></div>
+
+    <!-- قلب‌های بسیار کمرنگ حاشیه -->
+    <div class="margin-hearts" id="margin-hearts" aria-hidden="true"></div>
+
+    <!-- بوم سه‌بعدی گل رز (هم‌سطح ستون، مستقل از والد پین) -->
+    <div class="rose-stage" aria-hidden="true">
+      <div class="rose-stage-visual" id="rose-stage-visual">
+        <div class="rose-ambient-glow"></div>
+        <canvas id="rose-canvas" data-testid="rose-canvas"></canvas>
+        <div
+          class="css-rose-fallback"
+          id="css-rose-fallback"
+          data-testid="css-rose-fallback"
+        >
+          <div class="css-rose-rig" id="css-rose-rig"></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-column" id="page-column">
+      <!-- ۱) فتح -->
+      <section class="hero-section" id="hero-section">
+        <p class="hero-kicker">به بهانهٔ روز مادر</p>
+        <div class="hero-center">
+          <h1 class="hero-title">مامان</h1>
+          <div class="glass-surface hero-cue">آرام پایین بکش تا گل برایت باز شود</div>
+        </div>
+        <div class="hero-spacer" aria-hidden="true"></div>
+      </section>
+
+      <!-- ۲) یک جمله -->
+      <section class="quote-section" id="quote-section">
+        <div class="glass-surface quote-card">
+          <p class="quote-text">مهربانی را از هیچ کتابی نخواندم؛ از دست‌های تو و نگاه آرام تو یاد گرفتم.</p>
+        </div>
+      </section>
+
+      <!-- ۳) شکفتن گل -->
+      <section class="bloom-section" id="bloom-section">
+        <div class="bloom-captions">
+          <p class="bloom-label" data-range="0,0.22">آرام مثل یک غنچه</p>
+          <p class="bloom-label" data-range="0.22,0.48">کم‌کم جان می‌گیرد</p>
+          <p class="bloom-label" data-range="0.48,0.74">گلبرگ به گلبرگ می‌شکفد</p>
+          <p class="bloom-label" data-range="0.74,1">تمامِ این شکفتن برای تو</p>
+        </div>
+      </section>
+
+      <!-- ۴) سه ایستگاه کوتاه -->
+      <div class="stations-wrap">
+        <section class="station-section">
+          <p class="station-line">اولین پناهِ امن من، آغوش و دست‌های گرم تو بود.</p>
+        </section>
+        <section class="station-section">
+          <p class="station-line">هر وقت دنیا شلوغ و خسته‌کننده می‌شد، کنار تو همه‌چیز آرام می‌گرفت.</p>
+        </section>
+        <section class="station-section">
+          <p class="station-line">هرچه از صبوری و دوست‌داشتن بلدم، از لحن مهربان صدای توست.</p>
+        </section>
+      </div>
+
+      <!-- ۵) زوم روی ساقه و باز شدن نامه -->
+      <section class="letter-sequence" id="letter-sequence">
+        <p class="stem-hint" id="stem-hint">نامه‌ای کوچک به ساقهٔ این گل بسته شده است</p>
+        <article class="letter-sheet" id="letter-sheet" aria-label="نامهٔ روز مادر">
+          <div class="letter-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M12 20.3C12 20.3 4.2 14.9 4.2 9.4C4.2 6.8 6.2 4.8 8.7 4.8C10.3 4.8 11.4 5.6 12 6.7C12.6 5.6 13.7 4.8 15.3 4.8C17.8 4.8 19.8 6.8 19.8 9.4C19.8 14.9 12 20.3 12 20.3Z"/>
+            </svg>
+          </div>
+          <div class="letter-divider" aria-hidden="true"></div>
+          <p class="letter-body" id="final-line"></p>
+          <p class="letter-signature" id="final-signature"></p>
+        </article>
+      </section>
+
+      <!-- ۶) نمای نهایی گل کامل -->
+      <section class="finale-section" id="finale-section">
+        <p class="finale-greeting" id="finale-greeting">روزت مبارک مادر</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
